@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 3 AI · One Thousand Virtual Machines · lvl3.ai</title>
+<meta name="description" content="Problem to solution through one thousand virtual machines — Open Claw Fleet · Level 3 AI" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0a0a;
+    --bg-2:      #111111;
+    --bg-3:      #181818;
+    --ink:       #f5f5f3;
+    --ink-dim:   #8a8a88;
+    --ink-faint: #4a4a48;
+    --rule:      #1c1c1c;
+    --rule-2:    #2a2a2a;
+    --amber:     #ffffff;      /* accent → pure white */
+    --amber-2:   #d6d6d4;
+    --moss:      #cfcfcd;      /* status → light gray */
+    --cell:      #1a1a1a;
+    --cell-hot:  #f5f5f3;      /* flash → warm white */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(1400px 700px at 50% -300px, rgba(255,255,255,0.05), transparent 60%),
+      radial-gradient(1000px 500px at 50% 110%, rgba(255,255,255,0.03), transparent 55%),
+      repeating-linear-gradient(180deg, transparent 0 39px, rgba(255,255,255,0.012) 39px 40px);
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 48px 72px;
+  }
+
+  /* ============ TOP BAR ============ */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .topbar .left { display: flex; gap: 20px; align-items: center; }
+  .topbar .right { display: flex; gap: 20px; align-items: center; }
+  .topbar .brand {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--amber);
+  }
+  .topbar .sep { color: var(--ink-faint); }
+  .status { display: inline-flex; align-items: center; gap: 9px; }
+  .status .dot {
+    width: 7px; height: 7px;
+    background: var(--moss);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--moss);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(0.9); }
+  }
+
+  /* ============ HEADER ============ */
+  .header { padding: 64px 0 28px; border-bottom: 1px solid var(--rule); }
+  .reportno {
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 5.4vw, 68px);
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+    color: var(--ink);
+    max-width: 19ch;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+  .lede {
+    margin-top: 26px;
+    max-width: 62ch;
+    color: var(--ink-dim);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .lede strong { color: var(--ink); font-weight: 500; }
+
+  /* ============ SPEC BAR ============ */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    margin: 28px 0 36px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .spec { background: var(--bg); padding: 16px 20px; }
+  .spec .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .spec .val {
+    font-size: 14px;
+    color: var(--ink);
+    margin-top: 6px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  /* ============ PROBLEM CARD ============ */
+  .io-card {
+    border: 1px solid var(--rule-2);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, var(--bg-2), var(--bg));
+  }
+  .io-card .lbl {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .io-card .ttl {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .io-card.problem .ttl  { color: var(--amber); }
+  .io-card.solution .ttl { color: var(--moss); }
+
+  .arrow {
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 18px;
+    padding: 10px 0;
+    animation: arrowflow 2.2s ease-in-out infinite;
+  }
+  @keyframes arrowflow {
+    0%, 100% { opacity: 0.3; transform: translateY(-3px); }
+    50%      { opacity: 0.9; transform: translateY(3px); }
+  }
+
+  /* ============ GRID ============ */
+  .grid-wrap {
+    position: relative;
+    padding: 26px 30px 22px;
+    border: 1px solid var(--rule-2);
+    border-top: none;
+    border-bottom: none;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), transparent 18%, transparent 82%, rgba(255,255,255,0.02)),
+      var(--bg-2);
+  }
+  .grid-chrome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 14px;
+  }
+  .grid-chrome .accent { color: var(--amber); }
+  .grid-chrome .moss { color: var(--moss); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(40, 1fr);
+    gap: 2px;
+  }
+  .cell {
+    aspect-ratio: 1/1;
+    background: var(--cell);
+    border-radius: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cell-hot);
+    box-shadow: 0 0 6px var(--cell-hot);
+    opacity: 0;
+    animation: flash var(--dur) linear infinite;
+    animation-delay: var(--delay);
+  }
+  @keyframes flash {
+    0%, 48%  { opacity: 0; }
+    50%      { opacity: 1; }
+    56%      { opacity: 0.5; }
+    64%      { opacity: 0.15; }
+    72%, 100%{ opacity: 0; }
+  }
+
+  .axis {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+
+  /* ============ METRICS ============ */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    margin-top: 32px;
+    border: 1px solid var(--rule);
+  }
+  .metric {
+    background: var(--bg);
+    padding: 18px 22px;
+  }
+  .metric .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .metric .val {
+    font-size: 18px;
+    color: var(--ink);
+    margin-top: 8px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric.hero .val {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 32px;
+    color: var(--amber);
+    letter-spacing: -0.01em;
+  }
+  .metric .sub {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+
+  /* ============ TAGLINE ============ */
+  .tagline {
+    text-align: center;
+    margin: 56px 0 28px;
+    padding: 34px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(20px, 2.2vw, 26px);
+    color: var(--ink-dim);
+    letter-spacing: -0.01em;
+  }
+  .tagline em      { font-style: italic; color: var(--amber); font-weight: 400; }
+  .tagline strong  { color: var(--ink); font-weight: 400; }
+  .tagline .sep    { color: var(--ink-faint); margin: 0 10px; }
+
+  /* ============ FOOTER ============ */
+  footer { margin-top: 56px; }
+  .footmeta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.04em;
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .footmeta strong { color: var(--ink); font-weight: 500; }
+  .footmeta .mid { text-align: center; }
+  .footmeta .right { text-align: right; }
+  .footmeta .nom { color: var(--moss); }
+
+  .partners {
+    margin-top: 40px;
+    text-align: center;
+  }
+  .partners .row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+  }
+  .partners .row span {
+    padding: 0 22px;
+    transition: color 0.25s ease;
+  }
+  .partners .row span:hover { color: var(--ink-dim); }
+  .partners .row .dotsep {
+    padding: 0;
+    color: var(--ink-faint);
+    opacity: 0.5;
+  }
+
+  .brandline {
+    text-align: center;
+    margin-top: 44px;
+  }
+  .brandline .url {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .brandline .url .dot { color: var(--amber); font-weight: 500; font-style: normal; }
+  .brandline .tag {
+    margin-top: 10px;
+    font-size: 9px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 820px) {
+    .container { padding: 16px 18px 40px; }
+    .specs { grid-template-columns: repeat(2, 1fr); }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .grid-wrap { padding: 20px 14px 16px; }
+    .grid { gap: 1px; }
+    .footmeta { grid-template-columns: 1fr; }
+    .footmeta .mid, .footmeta .right { text-align: left; }
+    .partners .row { gap: 8px 18px; }
+    .partners .row span { padding: 0; }
+    .partners .row .dotsep { display: none; }
+    h1 { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ TOP BAR ============ -->
+  <div class="topbar">
+    <div class="left">
+      <span class="brand">Level 3 AI</span>
+      <span class="sep">·</span>
+      <span>Time Is Finite</span>
+    </div>
+    <div class="right">
+      <span class="status"><span class="dot"></span>Fleet Telemetry · Live</span>
+      <span class="sep">·</span>
+      <span>Running</span>
+    </div>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="reportno">Open Claw Fleet — Report No. 08</div>
+    <h1>Problem to solution through <em>one thousand</em> virtual machines.</h1>
+    <p class="lede">
+      A problem enters from the top.
+      <strong>One thousand virtual machines</strong> work in parallel, completing
+      <strong>ten thousand tasks per hour</strong>. One solution emerges at the bottom.
+    </p>
+  </header>
+
+  <!-- ============ SPECS ============ -->
+  <div class="specs">
+    <div class="spec"><div class="lbl">Region</div>       <div class="val">US-West-2</div></div>
+    <div class="spec"><div class="lbl">Arch</div>         <div class="val">arm64 / Open Claw</div></div>
+    <div class="spec"><div class="lbl">Concurrency</div>  <div class="val">1,000 ×</div></div>
+    <div class="spec"><div class="lbl">Throughput</div>   <div class="val">10,000 / hr</div></div>
+  </div>
+
+  <!-- ============ PROBLEM ============ -->
+  <div class="io-card problem">
+    <span class="lbl">Input · 01</span>
+    <span class="ttl">Problem</span>
+  </div>
+  <div class="arrow">↓</div>
+
+  <!-- ============ GRID ============ -->
+  <div class="grid-wrap">
+    <div class="grid-chrome">
+      <span>1,000 Open Claw nodes · us-west-2 · arm64</span>
+      <span><span class="accent">ACTIVE 1,000</span> &nbsp;·&nbsp; SYNC 14.2&thinsp;kHz</span>
+    </div>
+    <div class="axis" style="margin-top:0;margin-bottom:10px;">
+      <span>Col 001</span><span>Col 010</span><span>Col 020</span><span>Col 030</span><span>Col 040</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="axis">
+      <span>Row 001</span><span>Row 007</span><span>Row 013</span><span>Row 019</span><span>Row 025</span>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+  <div class="io-card solution">
+    <span class="lbl">Output · 01</span>
+    <span class="ttl">Solution</span>
+  </div>
+
+  <!-- ============ METRICS ============ -->
+  <div class="metrics">
+    <div class="metric hero">
+      <div class="lbl">Tasks this hour</div>
+      <div class="val" id="tasks">0</div>
+      <div class="sub">— and counting</div>
+    </div>
+    <div class="metric">
+      <div class="lbl">Fleet size</div>
+      <div class="val">1,000</div>
+    </div>
+    <div class="metric">
+      <div class="lbl">Runtime</div>
+      <div class="val">Open Claw</div>
+    </div>
+    <div class="metric">
+      <div class="lbl">Tasks in flight</div>
+      <div class="val" id="inflight">—</div>
+    </div>
+    <div class="metric">
+      <div class="lbl">Median latency</div>
+      <div class="val" id="latency">— ms</div>
+    </div>
+  </div>
+
+  <!-- ============ TAGLINE ============ -->
+  <div class="tagline">
+    <em>One thousand machines.</em><span class="sep">·</span>Ten thousand tasks.<span class="sep">·</span><strong>One solution.</strong>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footmeta">
+      <div><strong>Level 3 AI</strong> · Open Claw Fleet</div>
+      <div class="mid">Region · us-west-2 · multi-AZ</div>
+      <div class="right">Status · <span class="nom">Nominal</span></div>
+    </div>
+
+    <div class="partners">
+      <div class="row">
+        <span>Harvard i-Labs</span>
+        <span class="dotsep">·</span>
+        <span>NVIDIA Inception</span>
+        <span class="dotsep">·</span>
+        <span>Google for Startups</span>
+        <span class="dotsep">·</span>
+        <span>Microsoft for Startups</span>
+      </div>
+    </div>
+
+    <div class="brandline">
+      <div class="url">lvl3<span class="dot">.</span>ai</div>
+      <div class="tag">Level 3 AI · Time Is Finite</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // -------- Build 1,000 cells (40 cols × 25 rows) --------
+  (function buildGrid() {
+    const grid = document.getElementById('grid');
+    const COUNT = 1000;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < COUNT; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      const dur   = (2.4 + Math.random() * 4.6).toFixed(2);   // 2.4–7.0s cycle
+      const delay = (Math.random() * 7).toFixed(2);
+      c.style.setProperty('--dur',   dur + 's');
+      c.style.setProperty('--delay', '-' + delay + 's');
+      frag.appendChild(c);
+    }
+    grid.appendChild(frag);
+  })();
+
+  // -------- Live telemetry --------
+  (function telemetry() {
+    const tasksEl    = document.getElementById('tasks');
+    const inflightEl = document.getElementById('inflight');
+    const latencyEl  = document.getElementById('latency');
+
+    const perHour = 10000;
+    const tickMs  = 250;
+    const perTick = perHour / (3600 * 1000 / tickMs);
+
+    // seed so it doesn't start at zero every load
+    let tasks = Math.floor(Math.random() * 2400) + 800;
+
+    function fmt(n){ return n.toLocaleString('en-US'); }
+
+    function tick() {
+      tasks += perTick * (0.82 + Math.random() * 0.36);
+      tasksEl.textContent = fmt(Math.floor(tasks));
+
+      const inflight = 610 + Math.floor(Math.random() * 110);
+      inflightEl.textContent = fmt(inflight);
+
+      const lat = (21 + Math.random() * 9).toFixed(1);
+      latencyEl.textContent = lat + ' ms';
+    }
+    tick();
+    setInterval(tick, tickMs);
+  })();
+</script>
+</body>
+</html>
